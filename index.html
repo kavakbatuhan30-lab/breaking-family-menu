@@ -111,6 +111,7 @@ section{padding:30px 0 8px}
 .early{opacity:.45}
 .eb{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--mut);font-weight:500;letter-spacing:0;text-transform:none}
 .sheet .eb{margin:6px 0 0}
+.eb.so{border-color:#a3473b;color:#e7a196}
 .fsheet{margin:12px auto;text-align:left;max-width:30em;font-size:14px;color:var(--mut)}
 .fsheet p{margin:4px 0}
 .mnote{text-align:center;padding-top:18px}
@@ -222,6 +223,7 @@ const UI={
  from18:['Après 18h, les plats en gris ne sont plus servis','Na 18u worden de grijze gerechten niet meer geserveerd','After 6 pm, dishes in grey are no longer served','Saat 18:00’den sonra gri ürünler servis edilmez'],
  show:['Montrer au personnel','Toon aan het personeel','Show to staff','Personele göster'],
  showHint:['Montrez cet écran au personnel pour commander.','Toon dit scherm aan het personeel om te bestellen.','Show this screen to the staff to order.','Sipariş için bu ekranı personele gösterin.'],
+ soldout:['Épuisé','Uitverkocht','Sold out','Tükendi'],
  until18:['Jusqu’à 18h','Tot 18u','Until 6 pm','18:00’e kadar'],
  fbase:['Base','Basis','Base','Ana tabak'],
  facc:['Accompagnement','Bijgerecht','On the side','Yanında'],
@@ -401,6 +403,7 @@ const NOTE={
 const S=(n,p,d,img,sub)=>({n,p,d:d?d.split(', '):[],img,sub});
 const F=(n,p,img,base,acc,bois,des)=>({n,p,d:[],img,f:[['base',base],['acc',acc],['bois',bois],['des',des]].filter(x=>x[1])});
 const E=(...a)=>({...S(...a),early:true});
+const X=it=>({...it,out:true});
 const BRK=[
  {id:'formules',lay:'list',items:[
   F('Break français',9.5,'bk_croissant','viennoiserie, toast','fromage frais, olive, amlou, miel, beurre, confiture, pain frais','boisson chaude au choix, jus d’orange','yaourt'),
@@ -451,7 +454,7 @@ const DIN=[
   S('Burger beef',12.9,'viande hachée, œuf, sauce maison, laitue, tomate, oignons rouges, cheddar','burger'),
   S('Burger spicy',12.9,'tenders, sauce spéciale, laitue, tomate, oignons frits, cheddar'),
   E('Burger chicken',12,'escalope de poulet, sauce maison, laitue, tomate, oignons rouges, cheddar')]},
- {id:'texmex',lay:'list',items:[E('Pain à l’ail',6.5,'huile aromatique à l’ail, mozzarella'),S('Nuggets · 6 pièces',8.5),S('Chicken wings · 6 pièces',9.5,'','wings'),S('Tenders · 5 pièces',9.9,'','tenders'),S('Frites',3.5)]},
+ {id:'texmex',lay:'list',items:[X(E('Pain à l’ail',6.5,'huile aromatique à l’ail, mozzarella')),S('Nuggets · 6 pièces',8.5),S('Chicken wings · 6 pièces',9.5,'','wings'),S('Tenders · 5 pièces',9.9,'','tenders'),S('Frites',3.5)]},
  {id:'couscous',lay:'list',days:[5,6],items:[S('Couscous poulet',14),S('Couscous viande',17),S('Couscous végétarien',12),S('Tajine de poulet & légumes',13.5),S('Tajine de poulet & olives',12.5,'','tajine_olives'),S('Tajine de viande & légumes',17.5),S('Tajine de viande aux pruneaux',16.5,'','tajine_pruneaux'),S('Tajine de kefta',12)]},
  {id:'kids',lay:'list',early:true,items:[S('Pâtes bolognaise',8.5),S('Pâtes poulet champignons',8.5,'','kids_pates'),S('Cheese burger',8.5)]}
 ];
@@ -499,9 +502,9 @@ const svgI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const HERO={breakfast:['bk_plate','bk_croque','bk_croissant'],dinner:['burger','p_breaking','tajine_pruneaux'],dessert:['dubai','bfruity','banana'],drinks:['g_straw','g_latte','g_choco']};
 function form(it){return it.f.map(([k,v])=>`<p><b class="fl">${UI['f'+k][li]} :</b> ${esc(cap(v))}</p>`).join('')}
 function sub(it){return it.sub==='t'?UI.bt[li]:it.sub==='c'?UI.bc[li]:''}
-const eb=it=>it.early?`<span class="eb">${UI.until18[li]}</span>`:'';
-function card(it,si,ii){return `<button class="card${it.early?' early':''}" data-s="${si}" data-i="${ii}">${it.img?`<img loading="lazy" src="${IMG[it.img]}" alt="">`:''}<h3 lang="fr">${esc(it.n)}</h3>${eb(it)}${it.sub?`<div class="sub">${sub(it)}</div>`:''}${it.d.length?`<div class="tag">${esc(cap(desc(it)))}</div>`:''}<div class="price">${eur(it.p)}</div></button>`}
-function row(it,si,ii){const im=it.img?`<img class="th${SQ.includes(it.img)?' sq':''}" loading="lazy" src="${IMG[it.img]}" alt="">`:'<span class="nt"></span>';return `<button class="row${it.early?' early':''}" data-s="${si}" data-i="${ii}">${im}<div><h3 lang="fr">${esc(it.n)}</h3>${eb(it)}${it.d.length?`<p>${esc(cap(desc(it)))}</p>`:''}${it.f?form(it):''}</div><div class="price">${eur(it.p)}</div></button>`}
+const eb=it=>it.out?`<span class="eb so">${UI.soldout[li]}</span>`:it.early?`<span class="eb">${UI.until18[li]}</span>`:'';
+function card(it,si,ii){return `<button class="card${it.early||it.out?' early':''}" data-s="${si}" data-i="${ii}">${it.img?`<img loading="lazy" src="${IMG[it.img]}" alt="">`:''}<h3 lang="fr">${esc(it.n)}</h3>${eb(it)}${it.sub?`<div class="sub">${sub(it)}</div>`:''}${it.d.length?`<div class="tag">${esc(cap(desc(it)))}</div>`:''}<div class="price">${eur(it.p)}</div></button>`}
+function row(it,si,ii){const im=it.img?`<img class="th${SQ.includes(it.img)?' sq':''}" loading="lazy" src="${IMG[it.img]}" alt="">`:'<span class="nt"></span>';return `<button class="row${it.early||it.out?' early':''}" data-s="${si}" data-i="${ii}">${im}<div><h3 lang="fr">${esc(it.n)}</h3>${eb(it)}${it.d.length?`<p>${esc(cap(desc(it)))}</p>`:''}${it.f?form(it):''}</div><div class="price">${eur(it.p)}</div></button>`}
 function builder(){
  const tot=BUILD.reduce((a,g)=>a+(g.one?(pick.base?g.p:0):(pick[g.k]||[]).length*g.p),0);
  return `<div class="build">${BUILD.map(g=>`<div class="step"><h3>${g.t[li]}<span>${g.one?'':'+ '}${eur(g.p)}${g.one?'':' '+UI.each[li]}</span></h3><div class="opts">${g.o.map(o=>{const on=g.one?pick.base===o:(pick[g.k]||[]).includes(o);return `<button class="opt" data-g="${g.k}" data-o="${esc(o)}" aria-pressed="${on}">${esc(cap(tr(o)))}</button>`}).join('')}</div></div>`).join('')}
@@ -528,6 +531,7 @@ function render(){
  ss.forEach((s,si)=>{
   let items=s.items||[];
   if(k){if(s.lay==='build')return;items=items.filter(it=>(it.n+' '+desc(it)+' '+it.d.join(' ')).toLowerCase().includes(k));if(!items.length)return}
+  items=[...items.filter(it=>!it.out),...items.filter(it=>it.out)];
   n+=items.length||1;
   const off=s.days&&!s.days.includes(day);
   if(s.early)s.items.forEach(it=>it.early=true);
