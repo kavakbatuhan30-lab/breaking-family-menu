@@ -91,6 +91,23 @@ section{padding:30px 0 8px}
 .combo b{font-weight:600;letter-spacing:.04em;text-transform:uppercase;font-size:15px}
 .combo p{margin:2px 0 0;font-size:14px;color:var(--mut)}
 .fl{color:var(--ink);font-weight:600}
+.total{flex-wrap:wrap}
+.showbtn{flex:1 0 100%;height:48px;border-radius:12px;border:0;background:#16120b;color:var(--gold);font-weight:600;font-size:15px}
+.showbtn:disabled{opacity:.45;cursor:not-allowed}
+.ticket{position:fixed;inset:0;z-index:60;display:none;background:rgba(0,0,0,.82);overflow-y:auto;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+.ticket.open{display:grid;place-items:center}
+.tk-card{position:relative;width:min(100%,420px);background:#fbf8f2;color:#15120d;border-radius:18px;padding:28px 24px 22px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.tk-x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:1px solid #ddd5c6;background:#fff;color:#15120d;font-size:22px}
+.tk-logo{width:84px;margin:0 auto 6px;filter:invert(1)}
+.tk-t{text-align:center;font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase}
+.tk-s{text-align:center;color:#6f6250;font-size:14px;margin-top:2px}
+.tk-sep{border-top:2px dashed #cfc5b3;margin:16px 0}
+.tk-g{margin:12px 0}
+.tk-h{display:flex;justify-content:space-between;gap:12px;font-size:13px;font-weight:600;color:#6f6250;text-transform:uppercase;letter-spacing:.06em}
+.tk-h span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tk-i{font-size:22px;font-weight:600;line-height:1.3;margin-top:4px}
+.tk-tot{display:flex;justify-content:space-between;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums}
+.tk-hint{text-align:center;color:#6f6250;font-size:14px;margin:14px 0 0}
 .early{opacity:.45}
 .eb{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:10px;border:1px solid var(--line);font-size:13px;color:var(--mut);font-weight:500;letter-spacing:0;text-transform:none}
 .sheet .eb{margin:6px 0 0}
@@ -173,6 +190,9 @@ footer .by b{color:var(--gold);font-weight:600}
   </div>
   <div class="by" id="fby">Menu numérique par <b>Ishrak QR Menu</b></div>
 </footer>
+<div class="ticket" id="ticket" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Ticket">
+  <div class="tk-card"><button class="tk-x" data-tclose aria-label="Fermer">×</button><div id="tk-body"></div></div>
+</div>
 <div class="sheet" id="sheet" aria-hidden="true">
   <div class="bd" data-close></div>
   <div class="pn" role="dialog" aria-modal="true" aria-labelledby="sh-t">
@@ -200,6 +220,8 @@ const UI={
  breakfast:['Petit-déj','Ontbijt','Breakfast','Kahvaltı'],
  supp:['Suppléments','Supplementen','Add-ons','Ekstralar'],
  from18:['Après 18h, les plats en gris ne sont plus servis','Na 18u worden de grijze gerechten niet meer geserveerd','After 6 pm, dishes in grey are no longer served','Saat 18:00’den sonra gri ürünler servis edilmez'],
+ show:['Montrer au personnel','Toon aan het personeel','Show to staff','Personele göster'],
+ showHint:['Montrez cet écran au personnel pour commander.','Toon dit scherm aan het personeel om te bestellen.','Show this screen to the staff to order.','Sipariş için bu ekranı personele gösterin.'],
  until18:['Jusqu’à 18h','Tot 18u','Until 6 pm','18:00’e kadar'],
  fbase:['Base','Basis','Base','Ana tabak'],
  facc:['Accompagnement','Bijgerecht','On the side','Yanında'],
@@ -483,7 +505,18 @@ function row(it,si,ii){const im=it.img?`<img class="th${SQ.includes(it.img)?' sq
 function builder(){
  const tot=BUILD.reduce((a,g)=>a+(g.one?(pick.base?g.p:0):(pick[g.k]||[]).length*g.p),0);
  return `<div class="build">${BUILD.map(g=>`<div class="step"><h3>${g.t[li]}<span>${g.one?'':'+ '}${eur(g.p)}${g.one?'':' '+UI.each[li]}</span></h3><div class="opts">${g.o.map(o=>{const on=g.one?pick.base===o:(pick[g.k]||[]).includes(o);return `<button class="opt" data-g="${g.k}" data-o="${esc(o)}" aria-pressed="${on}">${esc(cap(tr(o)))}</button>`}).join('')}</div></div>`).join('')}
- <div class="total"><div><small>${UI.total[li]}</small>${pick.base?esc(cap(tr(pick.base))):UI.pick[li]}</div><div style="display:flex;gap:10px;align-items:center"><span class="price">${eur(tot)}</span><button class="reset" id="reset">${UI.reset[li]}</button></div></div></div>`}
+ <div class="total"><div><small>${UI.total[li]}</small>${pick.base?esc(cap(tr(pick.base))):UI.pick[li]}</div><div style="display:flex;gap:10px;align-items:center"><span class="price">${eur(tot)}</span><button class="reset" id="reset">${UI.reset[li]}</button></div><button class="showbtn" id="showT"${pick.base?'':' disabled'}>${UI.show[li]}</button></div></div>`}
+function ticket(){
+ const fr=p=>p.toFixed(2).replace('.',',')+' €';
+ let tot=0,rows='';
+ BUILD.forEach(g=>{const sel=g.one?(pick.base?[pick.base]:[]):(pick[g.k]||[]);if(!sel.length)return;
+  const sum=sel.length*g.p;tot+=sum;
+  rows+=`<div class="tk-g"><div class="tk-h"><span>${esc(g.t[0])}</span><span>${sel.length>1?sel.length+' × '+fr(g.p):fr(g.p)}</span></div>${sel.map(o=>`<div class="tk-i">${esc(cap(o))}</div>`).join('')}</div>`});
+ const d=new Date(),hh=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ $('#tk-body').innerHTML=`<img class="tk-logo" src="${IMG.logo}" alt=""><div class="tk-t">Composez votre dessert</div><div class="tk-s">Commande · ${hh}</div><div class="tk-sep"></div>${rows}<div class="tk-sep"></div><div class="tk-tot"><span>Total</span><span>${fr(tot)}</span></div><p class="tk-hint">${UI.showHint[li]}</p>`;
+ const tk=$('#ticket');tk.classList.add('open');tk.setAttribute('aria-hidden','false');tk.querySelector('.tk-x').focus();
+}
+function closeTicket(){const tk=$('#ticket');tk.classList.remove('open');tk.setAttribute('aria-hidden','true')}
 function secs(){return {breakfast:BRK,dinner:DIN,dessert:DES,drinks:DRK}[mode]}
 function render(){
  document.documentElement.lang=L[li];
@@ -552,12 +585,14 @@ document.addEventListener('click',e=>{
  const l=t.closest('[data-l]');if(l){li=+l.dataset.l;try{localStorage.setItem('bf-lang',L[li])}catch(x){}render();return}
  const m=t.closest('.mode');if(m&&m.dataset.mode!==mode){mode=m.dataset.mode;document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b===m));render();hero(true);lock=Date.now()+700;active(secs()[0].id,true);window.scrollTo({top:$('#hero').offsetHeight,behavior:'smooth'});setTimeout(spy,750);return}
  const o=t.closest('.opt');if(o){const g=BUILD.find(x=>x.k===o.dataset.g),v=o.dataset.o.replace(/&amp;/g,'&').replace(/&#39;/g,"'");if(g.one)pick.base=pick.base===v?null:v;else{const a=pick[g.k]||(pick[g.k]=[]),i=a.indexOf(v);i<0?a.push(v):a.splice(i,1)}const y=scrollY;render();scrollTo(0,y);return}
+ if(t.closest('#showT')){ticket();return}
+ if(t.closest('[data-tclose]')){closeTicket();return}
  if(t.closest('#reset')){pick={base:null};const y=scrollY;render();scrollTo(0,y);return}
  const it=t.closest('.card,.row');if(it){openSheet(secs()[+it.dataset.s].items[+it.dataset.i]);return}
  if(t.closest('[data-close]')){closeSheet();return}
  if(t.closest('#sbtn')){const b=$('#sbox'),open=!b.classList.contains('open');b.classList.toggle('open',open);$('#sbtn').setAttribute('aria-expanded',open);if(open)$('#q').focus();else{q='';$('#q').value='';render()}}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeTicket()}});
 $('#q').addEventListener('input',e=>{q=e.target.value;render()});
 $('#logo').src=IMG.logo;$('#flogo').src=IMG.logo;
 document.querySelectorAll('.mode').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));hero(false);render();
