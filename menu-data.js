@@ -57,7 +57,8 @@ const BRK=[
  {id:'toasts',lay:'list',items:[
   S('Avocado toast',10.6,'pain toasté grillé, guacamole d’avocat, œuf poché, sauce hollandaise','avotoast'),
   S('Toast classique',9,'œuf, saumon fumé, guacamole'),
-  S('Trio gourmand',13,'œuf, saumon fumé, guacamole, fromage frais, tomates cerises, œuf dur')]},
+  S('Trio gourmand',13,'œuf, saumon fumé, guacamole, fromage frais, tomates cerises, œuf dur')],exl:'supp',
+  extras:[['poulet',3.5],['œuf',2],['burrata',4],['saumon',4],['champignons',3]]},
  {id:'omelette',lay:'list',items:[S('Omelette nature',6,'','bk_omelette')],exl:'supp',
   extras:[['fromage',1.5],['légumes',2],['poulet',2.5],['dinde fumée',2.5],['kefta',2.5]]},
  {id:'croque',lay:'list',items:[
@@ -71,8 +72,7 @@ const DIN=[
   S('Salade César',12,'salade, tomates, poulet, parmesan, croûtons, sauce caesar'),
   S('Salade burrata & mangue',12,'salade, roquette, tomates cerises, sésame, purée de mangue, fraises','burrata'),
   S('Scampis burrata',12,'scampis, burrata, roquette, tomates cerises'),
-  S('Salade Breaking',15,'laitue, concombre, tomates cerises, oignons rouges, poulet caramélisé, maïs, œuf dur, olives, parmesan')],exl:'supp',
-  extras:[['poulet',3.5],['œuf',2],['burrata',4],['saumon',4],['champignons',3]]},
+  S('Salade Breaking',15,'laitue, concombre, tomates cerises, oignons rouges, poulet caramélisé, maïs, œuf dur, olives, parmesan')]},
  {id:'plats',lay:'list',items:[E('Escalope de poulet grillée',15,'','escalope'),E('Escalope de poulet gratinée',16,'','escalope'),E('Escalope de poulet panée',15),E('Steak de veau grillé',17,'','steak'),E('Steak de veau gratiné',18,'','steak')]},
  {id:'pates',lay:'grid',items:[
   S('Aux fruits de mer',12,'cocktail de fruits de mer, sauce spéciale','p_fdm'),E('Breaking',14,'fruits de mer, scampis, saumon, sauce du chef','p_breaking'),
