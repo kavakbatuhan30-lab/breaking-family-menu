@@ -17,6 +17,7 @@ const SEC={
  iced:['Cafés glacés','IJskoffie','Iced coffee','Soğuk kahveler'],
  sale:['Gourmand salé','Hartige snacks','Savoury bites','Tuzlu lezzetler'],
  formules:['Formules signature','Signature-formules','Signature sets','İmza kahvaltılar'],
+ bowlsbk:['Bowls','Bowls','Bowls','Bowl’lar'],
  toasts:['Toasts','Toasts','Toasts','Tostlar'],
  omelette:['Omelette','Omelet','Omelette','Omlet'],
  croque:['Menu croque','Croque-menu','Croque meal','Croque menü'],
@@ -42,6 +43,7 @@ const S=(n,p,d,img,sub)=>({n,p,d:d?d.split(', '):[],img,sub});
 const F=(n,p,img,base,acc,bois,des)=>({n,p,d:[],img,f:[['base',base],['acc',acc],['bois',bois],['des',des]].filter(x=>x[1])});
 const E=(...a)=>({...S(...a),early:true});
 const X=it=>({...it,out:true});
+const BOWLS=[S('Pop bowl',null,'fraises, banane, myrtilles, kiwi, yaourt grec, granola, miel'),S('Mango tropical',null,'mangue concentré, mangue, ananas, banane, lait de coco, kiwi, fruits de la passion, granola, coco râpé')];
 const BRK=[
  {id:'formules',lay:'list',items:[
   F('Break français',9.5,'bk_croissant','viennoiserie, toast','fromage frais, olive, amlou, miel, beurre, confiture, pain frais','boisson chaude au choix, jus d’orange','yaourt'),
@@ -51,6 +53,7 @@ const BRK=[
   F('Break marocain',13,'bk_msemen','œuf au plat, msemen, harcha, baghrir','fromage frais, olive, amlou, pain frais, confiture, beurre','boisson chaude au choix, jus d’orange','yaourt'),
   F('Breaking break',16,'bk_plate','œuf cuisson au choix, merguez, dinde fumée, légumes sautés','fromage frais, olive, amlou, miel, beurre, confiture, pain frais','boisson chaude, jus d’orange','salade de fruits & yaourt'),
   F('Break King',20,'','œuf cuisson au choix, viennoiserie, harcha, baghrir, msemen, charcuterie','fromage frais, olive, amlou, miel, beurre, confiture, pain turc','boisson chaude, jus d’orange','salade de fruits & yaourt')]},
+ {id:'bowlsbk',lay:'list',items:BOWLS},
  {id:'toasts',lay:'list',items:[
   S('Avocado toast',10.6,'pain toasté grillé, guacamole d’avocat, œuf poché, sauce hollandaise','avotoast'),
   S('Toast classique',9,'œuf, saumon fumé, guacamole'),
@@ -68,8 +71,9 @@ const DIN=[
   S('Salade César',12,'salade, tomates, poulet, parmesan, croûtons, sauce caesar'),
   S('Salade burrata & mangue',12,'salade, roquette, tomates cerises, sésame, purée de mangue, fraises','burrata'),
   S('Scampis burrata',12,'scampis, burrata, roquette, tomates cerises'),
-  S('Salade Breaking',15,'laitue, concombre, tomates cerises, oignons rouges, poulet caramélisé, maïs, œuf dur, olives, parmesan')]},
- {id:'plats',lay:'list',items:[E('Escalope de poulet grillée',15,'','escalope'),E('Escalope de poulet gratinée',16,'','escalope'),E('Escalope de poulet panée',15),S('Steak de veau grillé',17,'','steak'),S('Steak de veau gratiné',18,'','steak')]},
+  S('Salade Breaking',15,'laitue, concombre, tomates cerises, oignons rouges, poulet caramélisé, maïs, œuf dur, olives, parmesan')],exl:'supp',
+  extras:[['poulet',3.5],['œuf',2],['burrata',4],['saumon',4],['champignons',3]]},
+ {id:'plats',lay:'list',items:[E('Escalope de poulet grillée',15,'','escalope'),E('Escalope de poulet gratinée',16,'','escalope'),E('Escalope de poulet panée',15),E('Steak de veau grillé',17,'','steak'),E('Steak de veau gratiné',18,'','steak')]},
  {id:'pates',lay:'grid',items:[
   S('Aux fruits de mer',12,'cocktail de fruits de mer, sauce spéciale','p_fdm'),E('Breaking',14,'fruits de mer, scampis, saumon, sauce du chef','p_breaking'),
   S('Au poulet',10.9,'poulet, sauce champignon, fromage','p_poulet'),S('À la dinde fumée',10.9,'dinde fumée, sauce blanche, fromage','p_dinde'),S('Poulet andalouse',10.9,'poulet, sauce andalouse maison, fromage','p_andalouse'),
@@ -99,11 +103,12 @@ const DES=[
   S('Gourmande',11.9,'fraise, banane, kiwi, myrtilles, caramel beurre salé, vanille','crepekiwi'),S('Banana confort',10.9,'spéculoos, banane, coulis de spéculoos','banana'),S('Cocoello',9.9,'chocolat, noix de coco, raffaello'),
   S('Coco blanco',11.9,'chocolat blanc, bueno white, noix de coco'),S('Rougissimo',9.9,'coulis de fruits rouges, chocolat blanc, noisettes','rougissimo'),S('Choco crunch',9.9,'chocolat, cookies, chocolat blanc'),S('Fit boost',10.9,'chocolat blanc, banane, avoine')]},
  {id:'build',lay:'build'},
+ {id:'bowls',lay:'list',items:BOWLS},
  {id:'classic',lay:'list',items:[S('Crème brûlée',5.9,'','brulee'),S('Tiramisu',4.9,'','tiramisu'),S('Tarte du jour',6.9),S('Moelleux au chocolat',5.9,'','moelleux'),S('Cup Dubaï',7.9),S('Salade de fruits',8.9)]},
- {id:'bowls',lay:'list',items:[S('Pop bowl',null,'fraises, banane, myrtilles, kiwi, yaourt grec, granola, miel'),S('Mango tropical',null,'mangue concentré, mangue, ananas, banane, lait de coco, kiwi, fruits de la passion, granola, coco râpé')]},
 ];
 const DRK=[
- {id:'hot',lay:'list',banner:'bn_hot',items:[S('Expresso',2.5),S('Café au lait',2.5),S('Cappuccino',3),S('Latte macchiato',3),S('Chocolat chaud',3.5),S('Thé à la menthe',2.5),S('Matcha latte',4.5),S('Ube latte',4.5)]},
+ {id:'hot',lay:'list',banner:'bn_hot',items:[S('Expresso',2.5),S('Café au lait',2.5),S('Cappuccino',3),S('Latte macchiato',3),S('Chocolat chaud',3.5),S('Thé à la menthe',2.5),S('Matcha latte',4.5),S('Ube latte',4.5)],
+  extras:[['sirop vanille, sirop caramel, sirop noisette',1],['sirop chocolat blanc',0.7],['sirop coco',0.7],['chantilly',0.5]]},
  {id:'iced',lay:'list',items:[S('Ice americano',4),S('Ice latte',4.5,'','g_latte'),S('Ice matcha',5.5),S('Ice matcha mangue',7),S('Ice ube',5.5),S('Ube coco',6.5)],
   extras:[['sirop vanille, sirop caramel, sirop noisette',1],['sirop chocolat blanc',0.7],['sirop coco',0.7],['chantilly',0.5]]},
  {id:'mojito',lay:'list',banner:'bn_mojito',items:[S('Menthe-citron',6.5),S('Violette',6.5),S('Fraise',6.5),S('Passion',6.5),S('Bubble gum',6.5)]},
@@ -123,5 +128,5 @@ const BUILD=[
  {k:'ice',p:2.5,t:['Boule de glace','IJsbol','Ice cream scoop','Top dondurma'],o:'vanille, chocolat, fraise, mangue, framboise, spéculoos, citron'}
 ].map(g=>({...g,o:g.o.split(', ')}));
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-[BRK,DIN,DES,DRK].forEach(ss=>ss.forEach(s=>(s.items||[]).forEach(it=>{it.id=slug(s.id+'-'+it.n)})));
+[BRK,DIN,DES,DRK].forEach(ss=>ss.forEach(s=>(s.items||[]).forEach(it=>{it.id=it.id||slug(s.id+'-'+it.n)})));
 const optId=(g,o)=>slug('build-'+g+'-'+o);
